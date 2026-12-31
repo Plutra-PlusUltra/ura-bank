@@ -1395,7 +1395,7 @@ onAuthStateChanged(auth, (user) => {
   }
 
   $("authModal").hidden = true;
-  $("userLabel").textContent = user.email || "ログイン中";
+  $("userLabel").textContent = "";
   $("logoutBtn").hidden = false;
   $("status").textContent = "データを読み込み中…";
 
