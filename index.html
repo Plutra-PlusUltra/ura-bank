@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width,initial-scale=1,viewport-fit=cover"
+    />
+    <title>裏貯金帳</title>
+    <meta
+      name="description"
+      content="我慢して使わなかったお金を記録する節約記録アプリ。グループ別と期間別の節約額を見られる貯金箱風の家計簿。オプションで回避カロリーも記録できる。"
+    />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Zen+Maru+Gothic:wght@500;700;900&display=swap"
+    />
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <h1>裏貯金帳</h1>
+        <div class="header-right">
+          <span class="muted" id="userLabel">記録は自分だけに見えます</span>
+          <button type="button" id="logoutBtn" class="mini-btn" hidden>
+            ログアウト
+          </button>
+        </div>
+      </header>
+      <div id="status" role="status">読み込み中…</div>
+
+      <div class="view" id="v-home">
+        <button
+          type="button"
+          class="anim"
+          id="stage"
+          aria-label="タップして音と動きを楽しむ"
+        ></button>
+        <section style="text-align: center">
+          <div class="muted">今月の節約</div>
+          <div class="total" id="homeMonth">¥0</div>
+          <div id="homeKcal" class="num"></div>
+        </section>
+        <section>
+          <div class="row">
+            <span>累計</span><span class="num" id="homeAll">¥0</span>
+          </div>
+          <div id="goalBox"></div>
+        </section>
+        <section>
+          <h2>通帳</h2>
+          <div id="passbook"></div>
+          <div class="nav">
+            <button type="button" id="pOld">‹ 前のページ</button>
+            <span class="muted" id="pNo"></span>
+            <button type="button" id="pNew">次のページ ›</button>
+          </div>
+        </section>
+      </div>
+
+      <div class="view" id="v-add" hidden>
+        <section>
+          <h2 id="formTitle">我慢を記録する</h2>
+          <div class="chips" id="quick"></div>
+          <form id="form">
+            <label
+              >金額(円)<input
+                id="yen"
+                type="number"
+                inputmode="numeric"
+                min="0"
+                max="100000000"
+                step="1"
+                placeholder="0"
+                required
+            /></label>
+            <div>
+              <div class="muted">グループ</div>
+              <div class="grid" id="group"></div>
+            </div>
+            <label
+              >我慢したもの<input
+                id="name"
+                maxlength="60"
+                placeholder="例:コンビニのスイーツ"
+                required
+            /></label>
+            <label>日付<input id="date" type="date" required /></label>
+            <div class="kcal" id="kcalFields" hidden>
+              <label
+                >回避カロリー(kcal・任意)<input
+                  id="kin"
+                  type="number"
+                  inputmode="numeric"
+                  min="0"
+                  max="100000"
+              /></label>
+            </div>
+            <button class="primary" id="save" disabled>記録する</button>
+            <button type="button" id="cancel" hidden>編集をやめる</button>
+            <div class="muted" id="msg" role="status"></div>
+          </form>
+        </section>
+      </div>
+
+      <div class="view" id="v-cal" hidden>
+        <section>
+          <div class="nav">
+            <button id="cprev" aria-label="前の月">‹</button>
+            <b id="crange"></b>
+            <button id="cnext" aria-label="次の月">›</button>
+          </div>
+          <div class="cal" id="cal"></div>
+        </section>
+        <section>
+          <h2 id="listTitle">明細</h2>
+          <ul id="list"></ul>
+        </section>
+      </div>
+
+      <div class="view" id="v-report" hidden>
+        <section>
+          <div class="seg" id="periods" aria-label="期間"></div>
+          <div class="nav">
+            <button id="prev" aria-label="前の期間">‹</button>
+            <b id="range"></b>
+            <button id="next" aria-label="次の期間">›</button>
+          </div>
+          <div style="text-align: center">
+            <div class="total" id="total">¥0</div>
+            <div id="kcalSum" class="num"></div>
+          </div>
+        </section>
+        <section>
+          <h2>グループ別</h2>
+          <div class="donut" id="donut"><div id="donutText"></div></div>
+          <div id="byGroup"></div>
+        </section>
+        <section>
+          <h2>月ごとの記録</h2>
+          <div id="history"></div>
+        </section>
+      </div>
+
+      <div class="view" id="v-set" hidden>
+        <section>
+          <h2>ホームの見た目</h2>
+          <div class="seg" id="themes"></div>
+          <div id="coverBox">
+            <div class="muted" style="margin: 10px 0 4px">通帳の表紙</div>
+            <div class="seg" id="covers"></div>
+            <label style="margin-top: 8px"
+              >通帳の名義(任意)<input
+                id="owner"
+                maxlength="12"
+                placeholder="例:ウラチョ ハナコ"
+                disabled
+            /></label>
+          </div>
+          <div class="muted" style="margin: 10px 0 4px">画面の色</div>
+          <div class="seg" id="modes"></div>
+          <label class="check" style="margin-top: 10px"
+            ><input type="checkbox" id="sound" disabled />音を出す</label
+          >
+        </section>
+        <section>
+          <h2>目標金額</h2>
+          <label
+            >累計でいくら貯めたい?(任意)<input
+              id="goal"
+              type="number"
+              inputmode="numeric"
+              min="0"
+              max="100000000"
+              disabled
+          /></label>
+        </section>
+        <section>
+          <h2>グループ</h2>
+          <ul id="groups"></ul>
+          <form id="groupForm">
+            <div class="muted">新しいグループのアイコン</div>
+            <div class="grid" id="newIcon"></div>
+            <div class="row">
+              <input
+                id="newGroup"
+                maxlength="20"
+                placeholder="新しいグループ名"
+                aria-label="新しいグループ名"
+                required
+              />
+              <button id="addGroup" disabled style="white-space: nowrap">
+                追加
+              </button>
+            </div>
+          </form>
+        </section>
+        <section>
+          <label class="check"
+            ><input
+              type="checkbox"
+              id="showKcal"
+              disabled
+            />カロリーも記録する</label
+          >
+        </section>
+      </div>
+    </div>
+
+    <nav id="tabs"></nav>
+    <div id="atm" hidden role="dialog" aria-label="ATM"></div>
+
+    <!-- アカウント作成 / ログイン モーダル -->
+    <div
+      id="authModal"
+      hidden
+      role="dialog"
+      aria-modal="true"
+      aria-label="ログイン"
+    >
+      <div class="auth-card">
+        <h2>裏貯金帳</h2>
+        <p class="muted" id="authLead">
+          アカウントを作成すると、スマホやPCから同じ通帳に記帳できます。
+        </p>
+        <div class="seg" style="margin-bottom: 12px">
+          <button type="button" id="tabLogin" aria-pressed="true">
+            ログイン
+          </button>
+          <button type="button" id="tabSignup" aria-pressed="false">
+            新規登録
+          </button>
+        </div>
+        <form id="authForm">
+          <label
+            >メールアドレス<input
+              id="authEmail"
+              type="email"
+              autocomplete="email"
+              placeholder="example@mail.com"
+              required
+          /></label>
+          <label
+            >パスワード<input
+              id="authPass"
+              type="password"
+              autocomplete="current-password"
+              minlength="6"
+              placeholder="6文字以上"
+              required
+          /></label>
+          <button class="primary" id="authSubmit" type="submit">
+            ログイン
+          </button>
+          <div id="authError" class="danger" role="status"></div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
+  </body>
+</html>
